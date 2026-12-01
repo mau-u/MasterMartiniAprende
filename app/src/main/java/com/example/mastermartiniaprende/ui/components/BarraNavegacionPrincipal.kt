@@ -24,36 +24,46 @@ private data class DestinoPrincipal(
 @Composable
 fun BarraNavegacionPrincipal(
     navController: NavController,
-    rutaActual: String?
+    rutaActual: String?,
+    rolUsuario: String
 ) {
     val destinos = listOf(
         DestinoPrincipal("home", "Inicio", R.drawable.ic_nav_inicio),
-        DestinoPrincipal("catalogo", "Explorar", R.drawable.ic_nav_explorar),
-        DestinoPrincipal("misCursos", "Mis cursos", R.drawable.ic_nav_cursos),
+        DestinoPrincipal("catalogo", "Cursos", R.drawable.ic_nav_explorar),
+        DestinoPrincipal("comunidad", "Comunidad", R.drawable.ic_nav_personas),
         DestinoPrincipal("perfil", "Perfil", R.drawable.ic_nav_perfil)
     )
     val rutasPrincipales = destinos.map { it.ruta }.toSet()
-    var destinoSeleccionado by rememberSaveable {
+    var destinoSeleccionado by rememberSaveable(rolUsuario) {
         mutableStateOf(rutaActual?.takeIf { it in rutasPrincipales } ?: "home")
     }
 
-    LaunchedEffect(rutaActual) {
-        rutaActual?.takeIf { it in rutasPrincipales }?.let {
-            destinoSeleccionado = it
+    LaunchedEffect(rutaActual, rolUsuario) {
+        rutaActual?.let { ruta ->
+            val rutaDeBarra = when {
+                ruta in rutasPrincipales -> ruta
+                ruta.startsWith("detalleCurso") || ruta.startsWith("detalleLeccion") || ruta.startsWith("resultadoFinal") -> "catalogo"
+                ruta == "misLogros" -> "perfil"
+                ruta == "inspiracion" -> "catalogo"
+                ruta == "tienda" || ruta == "gestionarCursos" || ruta == "usuariosAdmin" ||
+                    ruta == "solicitudesAdmin" || ruta == "misCursos" -> "home"
+                else -> "home"
+            }
+            destinoSeleccionado = rutaDeBarra
         }
     }
 
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface
-    ) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
         destinos.forEach { destino ->
             NavigationBarItem(
                 selected = destino.ruta == destinoSeleccionado,
                 onClick = {
                     destinoSeleccionado = destino.ruta
-
                     if (destino.ruta == "home") {
-                        navController.popBackStack("home", inclusive = false)
+                        val regreso = navController.popBackStack("home", inclusive = false)
+                        if (!regreso) {
+                            navController.navigate("home") { launchSingleTop = true }
+                        }
                     } else if (rutaActual != destino.ruta) {
                         navController.navigate(destino.ruta) {
                             popUpTo("home") { saveState = false }
@@ -65,7 +75,7 @@ fun BarraNavegacionPrincipal(
                 icon = {
                     Icon(
                         painter = painterResource(destino.icono),
-                        contentDescription = null
+                        contentDescription = destino.etiqueta
                     )
                 },
                 label = { Text(destino.etiqueta) }

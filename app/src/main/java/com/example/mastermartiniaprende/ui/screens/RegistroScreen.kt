@@ -6,6 +6,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +41,9 @@ fun RegistroScreen(
     var email by remember { mutableStateOf("") }
     var tipoNegocio by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var tamanioNegocio by remember { mutableStateOf("") }
+    var intereses by remember { mutableStateOf("") }
+    var rol by remember { mutableStateOf("EMPRENDEDOR") }
 
     Column(
         modifier = Modifier
@@ -53,6 +58,12 @@ fun RegistroScreen(
             text = "Crea tu cuenta",
             style = MaterialTheme.typography.titleLarge
         )
+
+        Text("¿Cómo participarás en el aula?", style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = rol == "APRENDIZ", onClick = { rol = "APRENDIZ" }, label = { Text("Aprendiz") })
+            FilterChip(selected = rol == "EMPRENDEDOR", onClick = { rol = "EMPRENDEDOR" }, label = { Text("Emprendedor") })
+        }
 
         OutlinedTextField(
             value = nombre,
@@ -75,6 +86,20 @@ fun RegistroScreen(
                     mensaje = viewModel.errorNombreRegistro.value
                 )
             }
+        )
+
+        OutlinedTextField(
+            value = tamanioNegocio,
+            onValueChange = { tamanioNegocio = it },
+            label = { Text("Tamaño del negocio (opcional)") },
+            modifier = Modifier.fillMaxWidth(), singleLine = true
+        )
+
+        OutlinedTextField(
+            value = intereses,
+            onValueChange = { intereses = it },
+            label = { Text("Temas que te interesan (opcional)") },
+            modifier = Modifier.fillMaxWidth(), singleLine = true
         )
 
         OutlinedTextField(
@@ -156,7 +181,10 @@ fun RegistroScreen(
                     nombre = nombre,
                     email = email,
                     password = password,
-                    tipoNegocio = tipoNegocio
+                    tipoNegocio = tipoNegocio,
+                    tamanioNegocio = tamanioNegocio.ifBlank { null },
+                    intereses = intereses.ifBlank { null },
+                    rol = rol
                 ) { registroExitoso ->
                     if (registroExitoso) {
                         navController.navigate("login") {

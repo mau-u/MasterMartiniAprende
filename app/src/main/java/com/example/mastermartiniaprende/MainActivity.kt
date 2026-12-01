@@ -23,21 +23,33 @@ import androidx.navigation.navArgument
 import com.example.mastermartiniaprende.data.local.AppDatabase
 import com.example.mastermartiniaprende.data.local.SessionManager
 import com.example.mastermartiniaprende.repository.AppRepository
+import com.example.mastermartiniaprende.network.ApiClients
 import com.example.mastermartiniaprende.ui.components.BarraNavegacionPrincipal
 import com.example.mastermartiniaprende.ui.screens.CatalogoScreen
+import com.example.mastermartiniaprende.ui.screens.ComunidadScreen
+import com.example.mastermartiniaprende.ui.screens.AdminUsuariosScreen
+import com.example.mastermartiniaprende.ui.screens.SolicitudesProductosScreen
 import com.example.mastermartiniaprende.ui.screens.DetalleCursoScreen
 import com.example.mastermartiniaprende.ui.screens.DetalleLeccionScreen
 import com.example.mastermartiniaprende.ui.screens.HomeScreen
+import com.example.mastermartiniaprende.ui.screens.GestionCursosScreen
+import com.example.mastermartiniaprende.ui.screens.InspiracionScreen
 import com.example.mastermartiniaprende.ui.screens.LoginScreen
 import com.example.mastermartiniaprende.ui.screens.MisCursosScreen
 import com.example.mastermartiniaprende.ui.screens.MisLogrosScreen
 import com.example.mastermartiniaprende.ui.screens.PerfilScreen
 import com.example.mastermartiniaprende.ui.screens.RegistroScreen
+import com.example.mastermartiniaprende.ui.screens.RecuperarPasswordScreen
 import com.example.mastermartiniaprende.ui.screens.ResultadoFinalScreen
+import com.example.mastermartiniaprende.ui.screens.TiendaScreen
 import com.example.mastermartiniaprende.ui.theme.MasterMartiniAprendeTheme
 import com.example.mastermartiniaprende.viewmodel.AuthViewModel
+import com.example.mastermartiniaprende.viewmodel.AdminViewModel
+import com.example.mastermartiniaprende.viewmodel.ComunidadViewModel
 import com.example.mastermartiniaprende.viewmodel.CatalogoViewModel
 import com.example.mastermartiniaprende.viewmodel.LeccionViewModel
+import com.example.mastermartiniaprende.viewmodel.InspiracionViewModel
+import com.example.mastermartiniaprende.viewmodel.TiendaViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -60,6 +72,10 @@ class MainActivity : ComponentActivity() {
                         SessionManager(context)
                     }
 
+                    val apiClients = remember(sessionManager) {
+                        ApiClients(sessionManager)
+                    }
+
                     // Elegir la pantalla inicial
                     val destinoInicial = remember(sessionManager) {
                         if (sessionManager.haySesionActiva()) {
@@ -70,11 +86,11 @@ class MainActivity : ComponentActivity() {
                     }
 
                     // Base de datos y repositorio
-                    val appRepository = remember(context) {
+                    val appRepository = remember(context, apiClients, sessionManager) {
                         val dao =
                             AppDatabase.getDatabase(context).appDao()
 
-                        AppRepository(dao)
+                        AppRepository(dao, apiClients, sessionManager)
                     }
 
                     val navController = rememberNavController()
@@ -83,12 +99,26 @@ class MainActivity : ComponentActivity() {
                         AuthViewModel(appRepository)
                     }
 
+                    val adminViewModel = remember(appRepository) {
+                        AdminViewModel(appRepository)
+                    }
+
                     val catalogoViewModel = remember(appRepository) {
                         CatalogoViewModel(appRepository)
                     }
 
                     val leccionViewModel = remember {
                         LeccionViewModel()
+                    }
+
+                    val inspiracionViewModel = remember(apiClients) {
+                        InspiracionViewModel(apiClients)
+                    }
+
+                    val tiendaViewModel = remember(appRepository) { TiendaViewModel(appRepository) }
+
+                    val comunidadViewModel = remember(appRepository) {
+                        ComunidadViewModel(appRepository)
                     }
 
                     val backStackEntry by
@@ -111,7 +141,8 @@ class MainActivity : ComponentActivity() {
                             if (mostrarNavegacion) {
                                 BarraNavegacionPrincipal(
                                     navController = navController,
-                                    rutaActual = rutaActual
+                                    rutaActual = rutaActual,
+                                    rolUsuario = catalogoViewModel.rolUsuario.value
                                 )
                             }
                         }
@@ -162,7 +193,8 @@ class MainActivity : ComponentActivity() {
                                             } else {
 
                                                 catalogoViewModel.cargarUsuario(
-                                                    usuario.email
+                                                    usuario.email,
+                                                    usuario.rol
                                                 ) {
                                                     navController.navigate("home") {
                                                         popUpTo("restaurarSesion") {
@@ -199,7 +231,10 @@ class MainActivity : ComponentActivity() {
 
                                         sessionManager.guardarSesion(email)
 
-                                        catalogoViewModel.cargarUsuario(email) {
+                                        catalogoViewModel.cargarUsuario(
+                                            email,
+                                            authViewModel.perfilActual.value?.rol
+                                        ) {
                                             navController.navigate("home") {
                                                 popUpTo("login") {
                                                     inclusive = true
@@ -209,6 +244,10 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 )
+                            }
+
+                            composable("recuperarPassword") {
+                                RecuperarPasswordScreen(navController, authViewModel)
                             }
 
                             // 4. Inicio
@@ -240,8 +279,46 @@ class MainActivity : ComponentActivity() {
                                         navController.navigate(
                                             "detalleCurso/$cursoId"
                                         )
-                                    }
+                                    },
+                                    onInspiracionClick = { navController.navigate("inspiracion") },
+                                    onGestionarClick = { navController.navigate("gestionarCursos") },
+                                    onTiendaClick = { navController.navigate("tienda") }
                                 )
+                            }
+
+                            composable("inspiracion") {
+                                InspiracionScreen(inspiracionViewModel) { navController.popBackStack() }
+                            }
+
+                            composable("tienda") {
+                                TiendaScreen(tiendaViewModel, authViewModel.perfilActual.value)
+                            }
+
+                            composable("comunidad") {
+                                ComunidadScreen(
+                                    viewModel = comunidadViewModel,
+                                    cursos = catalogoViewModel.obtenerCursosCompletados(),
+                                    usuario = authViewModel.perfilActual.value
+                                )
+                            }
+
+                            composable("gestionarCursos") {
+                                GestionCursosScreen(
+                                    viewModel = catalogoViewModel,
+                                    rolUsuario = catalogoViewModel.rolUsuario.value,
+                                    onVolver = { navController.popBackStack() }
+                                )
+                            }
+
+                            composable("usuariosAdmin") {
+                                AdminUsuariosScreen(
+                                    viewModel = adminViewModel,
+                                    emailAdministrador = authViewModel.perfilActual.value?.email.orEmpty()
+                                )
+                            }
+
+                            composable("solicitudesAdmin") {
+                                SolicitudesProductosScreen(adminViewModel)
                             }
 
                             // 6. Mis cursos
@@ -280,6 +357,21 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onVerLogros = {
                                         navController.navigate("misLogros")
+                                    },
+                                    onAbrirCursos = {
+                                        navController.navigate("catalogo") { launchSingleTop = true }
+                                    },
+                                    onGestionarCursos = {
+                                        navController.navigate("gestionarCursos") { launchSingleTop = true }
+                                    },
+                                    onGestionarUsuarios = {
+                                        navController.navigate("usuariosAdmin") { launchSingleTop = true }
+                                    },
+                                    onVerSolicitudes = {
+                                        navController.navigate("solicitudesAdmin") { launchSingleTop = true }
+                                    },
+                                    onAbrirTienda = {
+                                        navController.navigate("tienda") { launchSingleTop = true }
                                     }
                                 )
                             }

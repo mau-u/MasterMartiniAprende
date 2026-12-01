@@ -10,5 +10,8 @@ data class Leccion(
     val materiales: List<String>,
     val pasos: List<String>,
     val videoResourceId: Int? = null,
-    val imagenResourceId: Int? = null
+    val imagenResourceId: Int? = null,
+    val ingredientes: List<String> = emptyList(),
+    val rendimiento: String? = null,
+    val consejos: List<String> = emptyList()
 )

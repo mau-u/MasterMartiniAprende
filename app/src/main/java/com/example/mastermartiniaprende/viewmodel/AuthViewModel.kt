@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mastermartiniaprende.model.Usuario
 import com.example.mastermartiniaprende.repository.AppRepository
+import com.example.mastermartiniaprende.validation.ReglasFormulario
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
@@ -15,6 +16,7 @@ class AuthViewModel(
     var usuarioActual = mutableStateOf<String?>(null)
     var perfilActual = mutableStateOf<Usuario?>(null)
     var cargando = mutableStateOf(false)
+    var codigoRecuperacionDesarrollo = mutableStateOf<String?>(null)
 
     var errorNombreRegistro = mutableStateOf<String?>(null)
     var errorEmailRegistro = mutableStateOf<String?>(null)
@@ -32,45 +34,12 @@ class AuthViewModel(
         tipoNegocio: String
     ): Boolean {
 
-        errorNombreRegistro.value = when {
-            nombre.isBlank() ->
-                "Ingresa tu nombre."
-
-            nombre.trim().length < 2 ->
-                "El nombre debe tener al menos 2 caracteres."
-
-            else -> null
-        }
-
-        errorEmailRegistro.value = when {
-            email.isBlank() ->
-                "Ingresa tu correo electrónico."
-
-            !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email.trim()).matches() ->
-                "Ingresa un correo válido."
-
-            else -> null
-        }
-
-        errorTipoNegocioRegistro.value =
-            if (tipoNegocio.isBlank()) {
-                "Ingresa tu tipo de negocio."
-            } else {
-                null
-            }
-
-        errorPasswordRegistro.value =
-            if (password.length < 8) {
-                "La contraseña debe tener al menos 8 caracteres."
-            } else {
-                null
-            }
-
-        return errorNombreRegistro.value == null &&
-                errorEmailRegistro.value == null &&
-                errorTipoNegocioRegistro.value == null &&
-                errorPasswordRegistro.value == null
+        val resultado = ReglasFormulario.registro(nombre, email, password, tipoNegocio)
+        errorNombreRegistro.value = resultado.errorNombre
+        errorEmailRegistro.value = resultado.errorEmail
+        errorTipoNegocioRegistro.value = resultado.errorTipoNegocio
+        errorPasswordRegistro.value = resultado.errorPassword
+        return resultado.esValido
     }
 
     // Registrar un usuario
@@ -79,6 +48,9 @@ class AuthViewModel(
         email: String,
         password: String,
         tipoNegocio: String,
+        tamanioNegocio: String? = null,
+        intereses: String? = null,
+        rol: String = "EMPRENDEDOR",
         onResultado: (Boolean) -> Unit
     ) {
         mensaje.value = ""
@@ -97,7 +69,10 @@ class AuthViewModel(
                     nombre = nombre,
                     email = email,
                     password = password,
-                    tipoNegocio = tipoNegocio
+                    tipoNegocio = tipoNegocio,
+                    rol = rol,
+                    tamanioNegocio = tamanioNegocio,
+                    intereses = intereses
                 )
 
                 mensaje.value = if (registrado) {
@@ -128,27 +103,12 @@ class AuthViewModel(
     ) {
         mensaje.value = ""
 
-        errorEmailLogin.value = when {
-            email.isBlank() ->
-                "Ingresa tu correo electrónico."
-
-            !android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email.trim()).matches() ->
-                "Ingresa un correo válido."
-
-            else -> null
-        }
-
-        errorPasswordLogin.value =
-            if (password.isBlank()) {
-                "Ingresa tu contraseña."
-            } else {
-                null
-            }
+        val validacion = ReglasFormulario.login(email, password)
+        errorEmailLogin.value = validacion.errorEmail
+        errorPasswordLogin.value = validacion.errorPassword
 
         if (
-            errorEmailLogin.value != null ||
-            errorPasswordLogin.value != null
+            !validacion.esValido
         ) {
             onResultado(null)
             return
@@ -214,5 +174,61 @@ class AuthViewModel(
         usuarioActual.value = null
         perfilActual.value = null
         mensaje.value = ""
+    }
+
+    fun actualizarPerfil(
+        nombre: String,
+        tipoNegocio: String,
+        tamanioNegocio: String?,
+        intereses: String?,
+        onResultado: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            cargando.value = true
+            try {
+                val actual = perfilActual.value ?: return@launch
+                val actualizado = repository.actualizarPerfil(actual.copy(
+                    nombre = nombre.trim(),
+                    tipoNegocio = tipoNegocio.trim(),
+                    tamanioNegocio = tamanioNegocio?.trim(),
+                    intereses = intereses?.trim()
+                ))
+                perfilActual.value = actualizado
+                mensaje.value = "Perfil actualizado."
+                onResultado(true)
+            } catch (_: Exception) {
+                mensaje.value = "No se pudo guardar el perfil."
+                onResultado(false)
+            } finally { cargando.value = false }
+        }
+    }
+
+    fun solicitarRecuperacion(email: String, onResultado: (String?) -> Unit) {
+        viewModelScope.launch {
+            cargando.value = true
+            codigoRecuperacionDesarrollo.value = null
+            try {
+                val respuesta = repository.solicitarRecuperacion(email)
+                mensaje.value = respuesta.mensaje
+                codigoRecuperacionDesarrollo.value = respuesta.codigoDesarrollo
+                onResultado(respuesta.codigoDesarrollo)
+            } catch (_: Exception) {
+                mensaje.value = "No se pudo solicitar el código. Revisa la conexión con el servicio de usuarios."
+                onResultado(null)
+            } finally { cargando.value = false }
+        }
+    }
+
+    fun restablecerPassword(email: String, codigo: String, nuevaPassword: String, onResultado: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            cargando.value = true
+            try {
+                mensaje.value = repository.restablecerPassword(email, codigo, nuevaPassword)
+                onResultado(true)
+            } catch (_: Exception) {
+                mensaje.value = "El código no es válido o no se pudo cambiar la contraseña."
+                onResultado(false)
+            } finally { cargando.value = false }
+        }
     }
 }

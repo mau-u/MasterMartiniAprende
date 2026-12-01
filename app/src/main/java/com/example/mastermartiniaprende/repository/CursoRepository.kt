@@ -29,6 +29,24 @@ object CursoRepository {
                 descripcion = "Aprende los fundamentos de las masas y la bollería.",
                 nivel = "Inicial",
                 cantidadClases = 6
+            ),
+            Curso(
+                id = 4,
+                titulo = "Galletas decoradas para vender",
+                categoria = "Pastelería",
+                descripcion = "Prepara una masa pareja, corta piezas del mismo tamaño, hornéalas y decóralas para presentar o vender.",
+                nivel = "Inicial",
+                cantidadClases = 5,
+                imagenKey = "por_agregar"
+            ),
+            Curso(
+                id = 5,
+                titulo = "Tartaletas y rellenos de vitrina",
+                categoria = "Pastelería",
+                descripcion = "Aprende a hornear bases crocantes, preparar crema pastelera y montar tartaletas de fruta.",
+                nivel = "Inicial",
+                cantidadClases = 5,
+                imagenKey = "por_agregar"
             )
         )
     }

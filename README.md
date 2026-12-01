@@ -1,72 +1,78 @@
 # Master Martini Aprende
 
-Aplicación móvil académica para **DSY1105 – Desarrollo de Aplicaciones Móviles**. Su objetivo es ofrecer una forma sencilla de explorar cursos gastronómicos, con contenidos de pastelería, chocolatería y panadería pensados para emprendedores y negocios del rubro.
+Aplicación académica para DSY1105: aprendizaje gastronómico accesible para personas mayores, aprendices y emprendimientos. Combina una app Android con cinco microservicios Spring Boot separados.
 
-## Funciones incluidas
+## Funciones de la app
 
-- Registro e inicio de sesión con validaciones y mensajes visibles.
-- Perfil básico que guarda nombre, correo y tipo de negocio.
-- Catálogo de cursos y detalle de cada curso.
-- Inscripción local y seguimiento de clases completadas.
-- Lecciones con fotografías, materiales y pasos de preparación.
-- Video MP4 incluido en la aplicación, reproducido dentro del detalle de una lección.
-- Registro del resultado final mediante cámara o selección desde la galería.
-- Persistencia local de usuarios, inscripciones, progreso y fotografías con Room.
-- Navegación entre registro, inicio, catálogo, cursos inscritos y lecciones.
-- Interfaz en tonos crema y cacao, con controles amplios y textos legibles.
+- Registro, inicio de sesión, perfil y recuperación de contraseña.
+- Roles de aprendiz, emprendedor, instructor y administrador.
+- Catálogo de cursos de chocolatería, pastelería y panadería; búsqueda de recetas de una API pública.
+- Inscripciones y progreso de clases sincronizados con el backend y guardados localmente con Room.
+- Lecciones con fotos paso a paso y video MP4 incluido en la app.
+- Guardado de fotos del resultado final con cámara o galería. La imagen queda en el dispositivo; el backend guarda sus metadatos.
+- Accesos distintos para aprendiz, emprendedor/vendedor, instructor y administrador.
+- El instructor crea y gestiona sus cursos; el administrador organiza todos los cursos y las cuentas de usuario.
+- Vitrina informativa de ingredientes Master Martini, lista de interés y consulta al equipo de ventas; no hay pagos dentro de la app.
+- Recetas con ingredientes medidos, rendimiento, preparación paso a paso y consejos.
+- Comunidad privada para compartir fotos de cursos completados, dar "Me gusta" y comentar.
+- Formulario de productos con cantidades y subtotal referencial; el administrador revisa la solicitud y puede abrir el correo o teléfono para responder.
+- Diseño de lectura cómoda con paleta crema, cacao, terracota, pistacho y caramelo, botones grandes y navegación inferior.
+- Interfaz en Jetpack Compose, navegación inferior y arquitectura MVVM.
 
-La aplicación es un prototipo local: no incluye pagos, servidor ni sincronización entre dispositivos.
+## Estructura
 
-## Tecnologías y organización
+```text
+app/                         Android: Compose, MVVM, Room y Retrofit
+backend/security-common/     JWT y seguridad compartida
+backend/usuarios-service/    Usuarios, roles, perfiles y autenticación (8081)
+backend/catalogo-service/    Cursos y consultas de productos (8082)
+backend/inscripciones-service/ Inscripciones (8083)
+backend/progreso-service/    Clases completadas (8084)
+backend/resultados-service/  Resultados y comunidad (8085)
+```
 
-- **Kotlin** y **Jetpack Compose** para la interfaz.
-- **MVVM** para separar pantallas, estado y lógica.
-- **Room** para la base de datos local.
-- **Navigation Compose** para recorrer las pantallas.
-- **Activity Result Contracts** para solicitar la cámara y la galería.
+Cada servicio tiene su propio proyecto Spring Boot y su propia configuración de base de datos. En local usa H2; para AWS puede usar MySQL mediante variables de entorno. Los datos locales de cada H2 se guardan bajo `backend/<servicio>/data/`. Las fotos de Comunidad se guardan por defecto en `backend/resultados-service/data/comunidad/`.
 
-El código se organiza principalmente en:
+## Ejecutar en Windows
 
-- `data/local`: entidades, DAO y base de datos Room.
-- `model`: modelos de dominio.
-- `repository`: acceso a datos y contenido de cursos/lecciones.
-- `security`: utilidades relacionadas con las credenciales.
-- `ui/screens`: pantallas de la aplicación.
-- `ui/components`: componentes visuales compartidos.
-- `ui/theme`: colores y tema.
-- `viewmodel`: estado y lógica de presentación.
+Requisitos: Android Studio con Android SDK y JDK 21. Para usar la app contra el backend, primero levanta los cinco servicios, cada uno en una terminal PowerShell distinta desde la carpeta del proyecto:
 
-## Cómo ejecutar
+```powershell
+.\gradlew.bat -p backend :usuarios-service:bootRun
+.\gradlew.bat -p backend :catalogo-service:bootRun
+.\gradlew.bat -p backend :inscripciones-service:bootRun
+.\gradlew.bat -p backend :progreso-service:bootRun
+.\gradlew.bat -p backend :resultados-service:bootRun
+```
 
-1. Abre esta carpeta en Android Studio y espera a que Gradle termine de sincronizar.
-2. Selecciona un emulador o conecta un dispositivo Android.
-3. Ejecuta la configuración **app**.
+Después abre el proyecto en Android Studio, inicia un emulador y ejecuta `app`. El emulador Android alcanza la computadora mediante `10.0.2.2`; para cambiar el host al compilar usa `-PbackendHost=http://HOST`. En un teléfono físico se debe indicar la IP de la computadora en la misma red. La app utiliza HTTP solo en la variante debug para el desarrollo local; release exige HTTPS.
 
-El proyecto tiene `minSdk 24`. Para generar el APK de depuración desde Windows:
+Las cuentas de demostración locales se crean al iniciar `usuarios-service`:
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Aprendiz | `aprendiz@demo.cl` | `Demo1234!` |
+| Emprendedor | `emprendedor@demo.cl` | `Demo1234!` |
+| Instructor | `instructor@demo.cl` | `Demo1234!` |
+| Administrador | `admin@demo.cl` | `Demo1234!` |
+
+## API y almacenamiento
+
+La app usa Retrofit para llamar a las APIs del backend. Cada servicio valida un JWT y expone su documentación de endpoints en [backend/README.md](backend/README.md). La API externa TheMealDB se usa para buscar ideas de recetas. Room funciona como copia local; H2 es la base local de cada microservicio.
+
+En AWS se prevé alojar los cinco servicios en una EC2 y asignar Elastic IP a esa instancia. EBS es almacenamiento en bloque adjunto a EC2; no es una base de datos y el programa no crea ni adjunta volúmenes automáticamente. Si se usa EBS para conservar archivos, hay que montar el volumen y configurar `COMMUNITY_MEDIA_DIR` para apuntar a la carpeta persistente de las fotos. La configuración AWS de los servicios puede conectarse a MySQL mediante variables de entorno; no se incluyen credenciales en Git.
+
+Antes de AWS aún falta desplegar y probar en la cuenta del equipo, configurar HTTPS y un mecanismo de correo real para recuperación de contraseña. En el perfil local el código de recuperación se muestra para facilitar la demostración; el perfil AWS no lo expone.
+
+## Compilación y validación
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:jacocoDebugUnitTestReport
+.\gradlew.bat -p backend test
 ```
 
-El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
+El APK debug queda en `app/build/outputs/apk/debug/app-debug.apk` y usa la firma de desarrollo de Android. La publicación final para la evaluación debe generarse como APK release firmado con la llave del equipo, que no se debe subir al repositorio.
 
-## Recorrido de demostración
-
-1. Crea una cuenta con correo, contraseña y tipo de negocio.
-2. Inicia sesión y entra a **Explorar cursos**.
-3. Abre un curso, inscríbete y entra a sus lecciones.
-4. Completa una lección para observar el avance.
-5. En la clase de chocolatería con video, reproduce el MP4 incluido.
-6. Guarda una fotografía final usando la cámara o la galería.
-7. Cierra y vuelve a iniciar sesión para revisar los datos guardados localmente.
-
-## Recursos visuales
-
-Las fotografías y el video de muestra se descargaron de Pexels y se usan bajo su licencia. Los autores, enlaces a cada recurso y licencia están registrados en [media-credits.txt](app/src/main/assets/media-credits.txt). El logo vectorial de la aplicación es una propuesta gráfica propia para este prototipo académico; no representa el logo oficial de Master Martini.
-
-## Pendientes para completar el caso y la evaluación
-
-- Ampliar el perfil para registrar el tamaño del negocio y los intereses de aprendizaje que solicita el caso.
-- Probar y demostrar en un dispositivo la captura con cámara, la selección desde galería, el guardado local y la reproducción del video.
-- Mantener evidencia de tareas distribuidas, commits del equipo y tablero Trello para la evaluación de trabajo colaborativo.
-- Preparar la defensa individual explicando MVVM, Compose, validaciones, Room, recursos nativos y navegación.
+La documentación completa de los servicios, rutas, perfiles y configuración está en [backend/README.md](backend/README.md). Créditos de fotos y video: [app/src/main/assets/media-credits.txt](app/src/main/assets/media-credits.txt).

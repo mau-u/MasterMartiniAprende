@@ -272,12 +272,7 @@ fun ResultadoFinalScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "🏆",
-                        style = MaterialTheme.typography.displayMedium
-                    )
-
-                    Text(
-                        text = "¡Trofeo desbloqueado!",
+                        text = "¡Logro desbloqueado!",
                         style = MaterialTheme.typography.titleLarge
                     )
 

@@ -11,11 +11,18 @@ class SessionManager(context: Context) {
             Context.MODE_PRIVATE
         )
 
-    fun guardarSesion(email: String) {
+    fun guardarSesion(email: String, token: String? = null) {
         preferences.edit()
             .putString("usuario_email", email.trim())
+            .apply { if (!token.isNullOrBlank()) putString("access_token", token) }
             .apply()
     }
+
+    fun guardarToken(token: String) {
+        preferences.edit().putString("access_token", token).apply()
+    }
+
+    fun obtenerToken(): String? = preferences.getString("access_token", null)
 
     fun obtenerEmailSesion(): String? {
         return preferences.getString("usuario_email", null)
@@ -28,6 +35,7 @@ class SessionManager(context: Context) {
     fun cerrarSesion() {
         preferences.edit()
             .remove("usuario_email")
+            .remove("access_token")
             .apply()
     }
 }

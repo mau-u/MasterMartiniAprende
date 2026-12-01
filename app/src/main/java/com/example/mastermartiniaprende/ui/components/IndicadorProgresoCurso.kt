@@ -30,11 +30,11 @@ fun IndicadorProgresoCurso(
         label = "progresoCurso${curso.id}"
     )
     val textoLogro = when {
-        porcentaje == 100 -> "🏆 Logro desbloqueado: curso completado"
-        porcentaje >= 75 -> "🌟 ¡Ya casi terminas el curso!"
-        porcentaje >= 50 -> "👏 ¡Vas por más de la mitad!"
-        porcentaje > 0 -> "🌱 Buen comienzo, sigue avanzando"
-        else -> "🎯 Completa tu primera clase para iniciar"
+        porcentaje == 100 -> "Curso completado. Guarda una foto de tu resultado."
+        porcentaje >= 75 -> "Ya casi terminas el curso."
+        porcentaje >= 50 -> "Vas por más de la mitad."
+        porcentaje > 0 -> "Buen comienzo. Sigue avanzando."
+        else -> "Completa tu primera clase para iniciar."
     }
 
     Card(

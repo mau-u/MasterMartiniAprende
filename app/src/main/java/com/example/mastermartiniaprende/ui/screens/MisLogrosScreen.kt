@@ -43,7 +43,7 @@ fun MisLogrosScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Mis logros 🏆",
+            text = "Mis logros",
             style = MaterialTheme.typography.headlineSmall
         )
 
@@ -62,12 +62,7 @@ fun MisLogrosScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "🏆",
-                        style = MaterialTheme.typography.displayMedium
-                    )
-
-                    Text(
-                        text = "¡Tu colección comienza aquí!",
+                        text = "Tu colección comienza aquí",
                         style = MaterialTheme.typography.titleMedium
                     )
 
@@ -105,7 +100,7 @@ fun MisLogrosScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = "🏆 Trofeo desbloqueado",
+                                text = "Curso completado",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )

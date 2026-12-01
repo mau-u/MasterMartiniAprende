@@ -2,6 +2,7 @@ package com.example.mastermartiniaprende.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,9 +33,19 @@ import com.example.mastermartiniaprende.viewmodel.CatalogoViewModel
 @Composable
 fun CatalogoScreen(
     viewModel: CatalogoViewModel,
-    onCursoClick: (Int) -> Unit
+    onCursoClick: (Int) -> Unit,
+    onInspiracionClick: () -> Unit = {},
+    onGestionarClick: () -> Unit = {},
+    onTiendaClick: () -> Unit = {}
 ) {
     val cursos = viewModel.cursos.value
+    val rol = viewModel.rolUsuario.value
+    val tituloCatalogo = when (rol) {
+        "INSTRUCTOR" -> "Cursos para preparar tus clases"
+        "ADMINISTRADOR" -> "Oferta de aprendizaje"
+        "EMPRENDEDOR" -> "Aprende para tu negocio"
+        else -> "Aprende a tu manera"
+    }
 
     Column(
         modifier = Modifier
@@ -46,20 +57,45 @@ fun CatalogoScreen(
         MarcaMasterMartini()
 
         Text(
-            text = "Explora cursos y recetas",
+            text = tituloCatalogo,
             style = MaterialTheme.typography.headlineSmall
         )
         Text(
-            text = "Elige un curso y entra directamente a sus clases paso a paso.",
+            text = if (rol == "INSTRUCTOR" || rol == "ADMINISTRADOR") {
+                "Revisa los contenidos disponibles y administra la formación desde tu acceso de trabajo."
+            } else {
+                "Elige un curso y entra directamente a sus clases, videos y recetas paso a paso."
+            },
             style = MaterialTheme.typography.bodyLarge
         )
 
+        androidx.compose.material3.OutlinedButton(
+            onClick = onTiendaClick,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Ver ingredientes Master Martini") }
+
+        androidx.compose.material3.OutlinedButton(
+            onClick = onInspiracionClick,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Buscar recetas en API externa") }
+
+        if (viewModel.administrandoCursos.value) {
+            androidx.compose.material3.Button(
+                onClick = onGestionarClick,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Administrar cursos") }
+        }
+
+        if (viewModel.mensaje.value.isNotBlank()) {
+            Text(viewModel.mensaje.value, color = MaterialTheme.colorScheme.primary)
+        }
+
         cursos.forEach { curso ->
             val cursoCompletado = viewModel.progresoCurso(curso) == 100
-            val imagenCurso = when (curso.id) {
-                1 -> R.drawable.foto_chocolate_pexels
-                2 -> R.drawable.foto_pasteleria_pexels
-                3 -> R.drawable.foto_croissants_pexels
+            val imagenCurso: Int? = when (curso.imagenKey ?: curso.id.toString()) {
+                "chocolate", "1" -> R.drawable.foto_chocolate_pexels
+                "pasteleria", "2" -> R.drawable.foto_pasteleria_pexels
+                "masas", "3" -> R.drawable.foto_croissants_pexels
                 else -> null
             }
 
@@ -100,16 +136,27 @@ fun CatalogoScreen(
                                     shadowElevation = 4.dp
                                 ) {
                                     Text(
-                                        text = "✓",
+                                        text = "Completado",
                                         modifier = Modifier.padding(
                                             horizontal = 12.dp,
                                             vertical = 6.dp
                                         ),
-                                        style = MaterialTheme.typography.titleLarge,
+                                        style = MaterialTheme.typography.labelLarge,
                                         color = VerdePistacho
                                     )
                                 }
                             }
+                        }
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(190.dp)
+                                .background(MaterialTheme.colorScheme.tertiaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("La imagen de este curso se agregará más adelante.",
+                                modifier = Modifier.padding(20.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer)
                         }
                     }
 

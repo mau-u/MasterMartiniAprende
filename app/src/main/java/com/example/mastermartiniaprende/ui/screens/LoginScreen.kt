@@ -1,5 +1,7 @@
 package com.example.mastermartiniaprende.ui.screens
 
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -18,12 +20,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -40,6 +48,26 @@ fun LoginScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    val context = LocalContext.current
+
+    val iniciarSesion = {
+        viewModel.login(email, password) { usuario ->
+            if (usuario != null) {
+                onLoginExitoso(usuario.email)
+            }
+        }
+    }
+
+    val solicitarAccesoRedLocal = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (concedido) {
+            iniciarSesion()
+        } else {
+            viewModel.mensaje.value =
+                "Permite el acceso a la red local para conectar con los cursos."
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -112,10 +140,14 @@ fun LoginScreen(
 
         Button(
             onClick = {
-                viewModel.login(email, password) { usuario ->
-                    if (usuario != null) {
-                        onLoginExitoso(usuario.email)
-                    }
+                val necesitaPermisoRedLocal = Build.VERSION.SDK_INT >= 37 &&
+                    context.checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") !=
+                    PackageManager.PERMISSION_GRANTED
+
+                if (necesitaPermisoRedLocal) {
+                    solicitarAccesoRedLocal.launch("android.permission.ACCESS_LOCAL_NETWORK")
+                } else {
+                    iniciarSesion()
                 }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -128,6 +160,25 @@ fun LoginScreen(
                     "Entrar"
                 }
             )
+        }
+
+        TextButton(
+            onClick = { navController.navigate("recuperarPassword") },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("¿Olvidaste tu contraseña?") }
+
+        Text("Cuentas de prueba locales (clave: Demo1234!)", style = MaterialTheme.typography.labelMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            AssistChip(onClick = { email = "aprendiz@demo.cl"; password = "Demo1234!" },
+                label = { Text("Aprendiz") }, colors = AssistChipDefaults.assistChipColors())
+            AssistChip(onClick = { email = "emprendedor@demo.cl"; password = "Demo1234!" },
+                label = { Text("Emprendedor") })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            AssistChip(onClick = { email = "instructor@demo.cl"; password = "Demo1234!" },
+                label = { Text("Instructor") })
+            AssistChip(onClick = { email = "admin@demo.cl"; password = "Demo1234!" },
+                label = { Text("Administrador") })
         }
 
         AnimatedVisibility(

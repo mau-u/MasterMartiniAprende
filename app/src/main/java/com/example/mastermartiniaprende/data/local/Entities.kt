@@ -9,7 +9,10 @@ data class UsuarioEntity(
     val nombre: String,
     val tipoNegocio: String,
     val passwordHash: String,
-    val passwordSalt: String
+    val passwordSalt: String,
+    val tamanioNegocio: String? = null,
+    val intereses: String? = null,
+    val rol: String = "EMPRENDEDOR"
 )
 
 @Entity(tableName = "inscripciones", primaryKeys = ["emailUsuario", "cursoId"])

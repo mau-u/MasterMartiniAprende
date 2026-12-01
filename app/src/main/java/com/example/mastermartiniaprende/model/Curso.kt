@@ -6,5 +6,7 @@ data class Curso(
     val categoria: String,
     val descripcion: String,
     val nivel: String,
-    val cantidadClases: Int
+    val cantidadClases: Int,
+    val imagenKey: String? = null,
+    val instructorEmail: String? = null
 )

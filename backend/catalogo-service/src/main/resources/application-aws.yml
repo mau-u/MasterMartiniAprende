@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${CATALOGO_DB_URL}
+    username: ${CATALOGO_DB_USERNAME}
+    password: ${CATALOGO_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  h2:
+    console:
+      enabled: false
+app:
+  token:
+    secret: ${TOKEN_SECRET}

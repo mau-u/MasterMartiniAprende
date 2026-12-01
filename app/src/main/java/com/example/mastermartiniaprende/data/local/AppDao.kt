@@ -10,6 +10,9 @@ interface AppDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertarUsuario(usuario: UsuarioEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun guardarUsuario(usuario: UsuarioEntity)
+
     @Query("SELECT * FROM usuarios WHERE email = :email LIMIT 1")
     suspend fun obtenerUsuario(email: String): UsuarioEntity?
 

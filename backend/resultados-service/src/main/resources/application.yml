@@ -1,0 +1,30 @@
+spring:
+  profiles:
+    default: local
+  application:
+    name: resultados-service
+  datasource:
+    url: jdbc:h2:file:./data/resultados;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+server:
+  port: 8085
+app:
+  community:
+    media-dir: ${COMMUNITY_MEDIA_DIR:./data/comunidad}
+  token:
+    secret: ${TOKEN_SECRET:master-martini-aprende-demo-secret-change-before-aws-2026}
+    lifetime-seconds: 43200

@@ -34,4 +34,11 @@ Autora: Katrin Bolovtsova — Pexels
 Página: https://www.pexels.com/video/person-kneading-dough-5694305/
 Licencia: https://www.pexels.com/license/
 Archivo MP4 local: res/raw/clase_masas_amasado.mp4
+
+7) Imágenes de referencia de productos Master Martini
+Fuente: Master Martini Chile — páginas oficiales de Panadería & Pastelería y Retail.
+Páginas: https://mastermartini.cl/pasteleria-y-panaderia/ y https://mastermartini.cl/retail/
+Archivos locales en res/drawable-nodpi: producto_master_caravella.jpg, producto_master_ariba.jpg,
+producto_master_crema_bravo.jpg, producto_master_margarinas.jpg y producto_master_delice.jpg.
+Uso académico como referencia visual de líneas de productos. No se muestran precios ni disponibilidad.
 Usado en el curso Masas y bollería, lección 2.

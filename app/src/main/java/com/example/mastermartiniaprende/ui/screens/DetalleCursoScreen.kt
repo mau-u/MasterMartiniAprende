@@ -3,6 +3,7 @@ package com.example.mastermartiniaprende.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,11 +47,11 @@ fun DetalleCursoScreen(
     val progreso = catalogoViewModel.progresoCurso(curso)
     val leccionConVideo = lecciones.firstOrNull { it.videoResourceId != null }
 
-    val imagenCurso = when (curso.id) {
-        1 -> R.drawable.foto_chocolate_pexels
-        2 -> R.drawable.foto_pasteleria_pexels
-        3 -> R.drawable.foto_croissants_pexels
-        else -> R.drawable.foto_chocolate_pexels
+    val imagenCurso: Int? = when (curso.imagenKey ?: curso.id.toString()) {
+        "chocolate", "1" -> R.drawable.foto_chocolate_pexels
+        "pasteleria", "2" -> R.drawable.foto_pasteleria_pexels
+        "masas", "3" -> R.drawable.foto_croissants_pexels
+        else -> null
     }
 
     Column(
@@ -64,15 +66,26 @@ fun DetalleCursoScreen(
             style = MaterialTheme.typography.headlineSmall
         )
 
-        androidx.compose.foundation.Image(
-            painter = painterResource(id = imagenCurso),
-            contentDescription = "Preparación del curso ${curso.titulo}",
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(210.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            contentScale = ContentScale.Crop
-        )
+        if (imagenCurso != null) {
+            androidx.compose.foundation.Image(
+                painter = painterResource(id = imagenCurso),
+                contentDescription = "Preparación del curso ${curso.titulo}",
+                modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(20.dp)),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(180.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.tertiaryContainer
+            ) {
+                Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text("La imagen de este curso se agregará más adelante.",
+                        modifier = Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer)
+                }
+            }
+        }
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -108,7 +121,7 @@ fun DetalleCursoScreen(
             )
             ReproductorVideoLocal(
                 videoResourceId = leccionVideo.videoResourceId!!,
-                imagenPortada = imagenCurso,
+                imagenPortada = imagenCurso ?: R.drawable.foto_chocolate_pexels,
                 titulo = "Demostración: ${leccionVideo.titulo}"
             )
         }
@@ -156,7 +169,7 @@ fun DetalleCursoScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        text = if (completada) "✓ Completada" else "Pendiente",
+                        text = if (completada) "Completada" else "Pendiente",
                         color = if (completada) MaterialTheme.colorScheme.tertiary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelLarge

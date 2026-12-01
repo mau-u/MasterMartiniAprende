@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${RESULTADOS_DB_URL}
+    username: ${RESULTADOS_DB_USERNAME}
+    password: ${RESULTADOS_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  h2:
+    console:
+      enabled: false
+app:
+  token:
+    secret: ${TOKEN_SECRET}
