@@ -9,6 +9,7 @@ import com.example.mastermartiniaprende.repository.AppRepository
 import com.example.mastermartiniaprende.repository.CursoRepository
 import com.example.mastermartiniaprende.network.CursoRequest
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 class CatalogoViewModel(private val repository: AppRepository) : ViewModel() {
     var cursos = mutableStateOf(CursoRepository.obtenerCursos())
@@ -24,12 +25,14 @@ class CatalogoViewModel(private val repository: AppRepository) : ViewModel() {
         private set
     var administrandoCursos = mutableStateOf(false)
         private set
+    var creandoCurso = mutableStateOf(false)
+        private set
 
     fun cargarUsuario(email: String, rol: String? = null, onListo: () -> Unit) {
         val emailNormalizado = email.trim().lowercase()
         emailUsuario.value = emailNormalizado
-        if (rol != null) rolUsuario.value = rol
-        administrandoCursos.value = rolUsuario.value == "INSTRUCTOR" || rolUsuario.value == "ADMINISTRADOR"
+        if (rol != null) rolUsuario.value = rol.trim().uppercase()
+        administrandoCursos.value = rolUsuario.value in setOf("INSTRUCTOR", "ADMINISTRADOR")
         cursosInscritos.value = emptySet()
         clasesCompletadas.value = emptyMap()
         fotosResultado.value = emptyMap()
@@ -71,21 +74,49 @@ class CatalogoViewModel(private val repository: AppRepository) : ViewModel() {
         }
     }
 
+    private fun rechazarGestionCursos(): Boolean {
+        if (administrandoCursos.value) return false
+        mensaje.value = "Solo instructores y administradores pueden gestionar cursos."
+        return true
+    }
+
     fun crearCurso(request: CursoRequest, alGuardar: (Boolean) -> Unit = {}) {
+        if (rechazarGestionCursos()) {
+            alGuardar(false)
+            return
+        }
+        if (creandoCurso.value) return
+
+        creandoCurso.value = true
+        mensaje.value = "Creando curso..."
         viewModelScope.launch {
             try {
                 val curso = repository.guardarCurso(request)
                 cursos.value = cursos.value + curso
                 mensaje.value = "Curso creado en el catálogo."
                 alGuardar(true)
+            } catch (error: HttpException) {
+                mensaje.value = when (error.code()) {
+                    401 -> "Tu sesión venció. Inicia sesión nuevamente para crear cursos."
+                    403 -> "El servidor no autorizó crear el curso. Inicia sesión con una cuenta de instructor o administrador."
+                    400 -> "El servidor rechazó los datos del curso. Revisa los campos obligatorios."
+                    else -> "No se pudo crear el curso (HTTP ${error.code()}). Comprueba el servicio de catálogo."
+                }
+                alGuardar(false)
             } catch (_: Exception) {
                 mensaje.value = "No se pudo crear el curso. Revisa que esté activo el servicio de catálogo."
                 alGuardar(false)
+            } finally {
+                creandoCurso.value = false
             }
         }
     }
 
     fun actualizarCurso(id: Int, request: CursoRequest, alGuardar: (Boolean) -> Unit = {}) {
+        if (rechazarGestionCursos()) {
+            alGuardar(false)
+            return
+        }
         viewModelScope.launch {
             try {
                 val curso = repository.actualizarCurso(id, request)
@@ -100,6 +131,10 @@ class CatalogoViewModel(private val repository: AppRepository) : ViewModel() {
     }
 
     fun eliminarCurso(id: Int, alEliminar: (Boolean) -> Unit = {}) {
+        if (rechazarGestionCursos()) {
+            alEliminar(false)
+            return
+        }
         viewModelScope.launch {
             try {
                 repository.eliminarCurso(id)

@@ -66,11 +66,24 @@ fun GestionCursosScreen(
             OutlinedTextField(cantidad, { cantidad = it.filter(Char::isDigit) }, label = { Text("Clases") }, modifier = Modifier.weight(1f), singleLine = true)
         }
         if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+        val mensajeViewModel = viewModel.mensaje.value
+        if (mensajeViewModel.isNotBlank()) {
+            val esError = mensajeViewModel.startsWith("No se pudo") ||
+                    mensajeViewModel.startsWith("Solo instructores") ||
+                    mensajeViewModel.startsWith("Tu sesión") ||
+                    mensajeViewModel.startsWith("El servidor")
+            Text(
+                text = mensajeViewModel,
+                color = if (esError) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary
+            )
+        }
         Button(
+            enabled = !viewModel.creandoCurso.value,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
                 val total = cantidad.toIntOrNull()
-                if (titulo.isBlank() || categoria.isBlank() || descripcion.isBlank() || total == null || total < 1) {
+                if (titulo.isBlank() || categoria.isBlank() || descripcion.isBlank() || nivel.isBlank() || total == null || total < 1) {
                     error = "Completa todos los campos y usa al menos una clase."
                 } else {
                     error = ""
@@ -81,7 +94,15 @@ fun GestionCursosScreen(
                     else viewModel.actualizarCurso(cursoEditando!!.id, request, onGuardado)
                 }
             }
-        ) { Text(if (cursoEditando == null) "Crear curso" else "Guardar cambios") }
+        ) {
+            Text(
+                when {
+                    viewModel.creandoCurso.value -> "Creando curso..."
+                    cursoEditando == null -> "Crear curso"
+                    else -> "Guardar cambios"
+                }
+            )
+        }
         if (cursoEditando != null) {
             OutlinedButton(onClick = { cursoEditando = null; error = "" }, modifier = Modifier.fillMaxWidth()) {
                 Text("Cancelar edición")
