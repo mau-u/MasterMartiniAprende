@@ -6,16 +6,17 @@ Aplicación académica para DSY1105: aprendizaje gastronómico accesible para pe
 
 - Registro, inicio de sesión, perfil y recuperación de contraseña.
 - Roles de aprendiz, emprendedor, instructor y administrador.
-- Catálogo de cursos de chocolatería, pastelería y panadería; búsqueda de recetas de una API pública.
+- Catálogo de cursos de chocolatería, pastelería y panadería con clases, ingredientes, materiales, rendimiento, pasos y consejos guardados junto al curso.
 - Inscripciones y progreso de clases sincronizados con el backend y guardados localmente con Room.
 - Lecciones con fotos paso a paso y video MP4 incluido en la app.
-- Guardado de fotos del resultado final con cámara o galería. La imagen queda en el dispositivo; el backend guarda sus metadatos.
+- Guardado de fotos del resultado final con cámara o galería. La persona puede reutilizar esa foto al publicar en Comunidad o tomar otra con permiso de cámara; el resultado personal queda en el dispositivo.
 - Accesos distintos para aprendiz, emprendedor/vendedor, instructor y administrador.
-- El instructor crea y gestiona sus cursos; el administrador organiza todos los cursos y las cuentas de usuario.
+- El instructor crea y gestiona cursos completos con recetas y clases paso a paso; cada clase se puede completar y suma al progreso y a los trofeos. El administrador puede gestionar el catálogo completo y las cuentas de usuario.
 - Vitrina informativa de ingredientes Master Martini, lista de interés y consulta al equipo de ventas; no hay pagos dentro de la app.
 - Recetas con ingredientes medidos, rendimiento, preparación paso a paso y consejos.
-- Comunidad privada para compartir fotos de cursos completados, dar "Me gusta" y comentar.
-- Formulario de productos con cantidades y subtotal referencial; el administrador revisa la solicitud y puede abrir el correo o teléfono para responder.
+- Comunidad para compartir fotos de cursos completados, usar una foto del logro o tomar una nueva, dar "Me gusta" y comentar. Instructor y administrador pueden eliminar comentarios como moderadores.
+- El perfil de aprendiz y emprendedor incluye el acceso a sus logros, trofeos y fotografías.
+- Formulario de productos con cantidades y subtotal referencial; instructor y administrador pueden revisar las consultas, actualizar su seguimiento y responder por correo o teléfono.
 - Diseño de lectura cómoda con paleta crema, cacao, terracota, pistacho y caramelo, botones grandes y navegación inferior.
 - Interfaz en Jetpack Compose, navegación inferior y arquitectura MVVM.
 
@@ -31,7 +32,7 @@ backend/progreso-service/    Clases completadas (8084)
 backend/resultados-service/  Resultados y comunidad (8085)
 ```
 
-Cada servicio tiene su propio proyecto Spring Boot y su propia configuración de base de datos. En local usa H2; para AWS puede usar MySQL mediante variables de entorno. Los datos locales de cada H2 se guardan bajo `backend/<servicio>/data/`. Las fotos de Comunidad se guardan por defecto en `backend/resultados-service/data/comunidad/`.
+Cada servicio tiene su propio proyecto Spring Boot y su propia configuración de base de datos. En local usa H2; en AWS cada servicio guarda su base H2 en su volumen EBS dedicado. Los datos locales de cada H2 se guardan bajo `backend/<servicio>/data/`. Las fotos de Comunidad se guardan por defecto en `backend/resultados-service/data/comunidad/`.
 
 ## Ejecutar en Windows
 
@@ -60,11 +61,11 @@ Las cuentas de demostración locales se crean al iniciar `usuarios-service`:
 
 ## API y almacenamiento
 
-La app usa Retrofit para llamar a las APIs del backend. Cada servicio valida un JWT y expone su documentación de endpoints en [backend/README.md](backend/README.md). La API externa TheMealDB se usa para buscar ideas de recetas. Room funciona como copia local; H2 es la base local de cada microservicio.
+La app usa Retrofit para llamar a las APIs del backend. Cada servicio valida un JWT y expone sus rutas y permisos en [backend/README.md](backend/README.md). El catálogo persiste el contenido de cada clase o receta como parte del curso, y el servicio de progreso guarda el avance numerado de cada persona. Room mantiene datos locales de usuario, inscripciones, progreso y fotos; H2 es la base de cada microservicio.
 
-En AWS se prevé alojar los cinco servicios en una EC2 y asignar Elastic IP a esa instancia. EBS es almacenamiento en bloque adjunto a EC2; no es una base de datos y el programa no crea ni adjunta volúmenes automáticamente. Si se usa EBS para conservar archivos, hay que montar el volumen y configurar `COMMUNITY_MEDIA_DIR` para apuntar a la carpeta persistente de las fotos. La configuración AWS de los servicios puede conectarse a MySQL mediante variables de entorno; no se incluyen credenciales en Git.
+En AWS los cinco servicios se alojan en una EC2 con Elastic IP. Cada servicio usa un H2 en archivo ubicado en su EBS dedicado. EBS es almacenamiento en bloque: la instancia y los volúmenes deben estar encendidos, montados y con sus servicios iniciados. Las fotos de Comunidad se guardan en `/mnt/mm-resultados/comunidad` mediante `COMMUNITY_MEDIA_DIR`. No se incluyen credenciales en Git.
 
-Antes de AWS aún falta desplegar y probar en la cuenta del equipo, configurar HTTPS y un mecanismo de correo real para recuperación de contraseña. En el perfil local el código de recuperación se muestra para facilitar la demostración; el perfil AWS no lo expone.
+El perfil local muestra el código de recuperación para facilitar la demostración; el perfil AWS no lo expone. La recuperación requiere integrar un proveedor de correo y una distribución pública de la app requiere HTTPS.
 
 ## Compilación y validación
 

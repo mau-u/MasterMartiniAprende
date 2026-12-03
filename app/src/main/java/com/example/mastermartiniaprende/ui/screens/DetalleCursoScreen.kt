@@ -41,8 +41,8 @@ fun DetalleCursoScreen(
     onVolver: () -> Unit,
     onResultadoClick: () -> Unit
 ) {
-    LaunchedEffect(curso.id) {
-        leccionViewModel.cargarLecciones(curso.id)
+    LaunchedEffect(curso.id, curso.clases) {
+        leccionViewModel.cargarLecciones(curso)
     }
     val lecciones = leccionViewModel.lecciones.value
     val progreso = catalogoViewModel.progresoCurso(curso)

@@ -239,6 +239,8 @@ class CatalogoViewModel(private val repository: AppRepository) : ViewModel() {
 
     fun obtenerFotoResultado(cursoId: Int): String? = fotosResultado.value[cursoId]
 
+    fun obtenerFotosResultado(): Map<Int, String> = fotosResultado.value.toMap()
+
     fun obtenerCursosConFoto(): List<Curso> =
         cursos.value.filter { it.id in fotosResultado.value.keys }
 }

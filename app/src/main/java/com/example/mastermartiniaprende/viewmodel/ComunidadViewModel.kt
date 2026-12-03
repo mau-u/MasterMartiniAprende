@@ -99,6 +99,17 @@ class ComunidadViewModel(private val repository: AppRepository) : ViewModel() {
         }
     }
 
+    fun eliminarComentario(id: Long) {
+        viewModelScope.launch {
+            try {
+                reemplazar(repository.eliminarComentarioComunidad(id))
+                mensajeComentario.value = "Comentario eliminado."
+            } catch (_: Exception) {
+                mensajeComentario.value = "No se pudo eliminar el comentario. Revisa tus permisos e inténtalo nuevamente."
+            }
+        }
+    }
+
     fun limpiarMensajeComentario() {
         mensajeComentario.value = ""
     }

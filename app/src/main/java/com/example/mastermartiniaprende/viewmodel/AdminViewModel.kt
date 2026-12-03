@@ -63,7 +63,7 @@ class AdminViewModel(private val repository: AppRepository) : ViewModel() {
                 solicitudes.value = repository.listarSolicitudesProductoAdmin()
                 mensaje.value = ""
             } catch (_: Exception) {
-                mensaje.value = "No se pudieron cargar las consultas. Verifica que el servicio de catálogo esté iniciado."
+                mensaje.value = "No se pudieron cargar las consultas. Revisa la conexión y que tu perfil tenga permiso para revisarlas."
             } finally {
                 cargando.value = false
             }

@@ -38,13 +38,13 @@ public class SolicitudProductoController {
     }
 
     @GetMapping("/admin")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR','INSTRUCTOR')")
     public List<SolicitudResponse> listarParaAdministracion() {
         return repository.findTop100ByOrderByCreadaEnDesc().stream().map(SolicitudResponse::from).toList();
     }
 
     @PatchMapping("/admin/{id}/estado")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR','INSTRUCTOR')")
     @Transactional
     public SolicitudResponse actualizarEstado(@PathVariable Long id, @RequestBody EstadoRequest request) {
         if (!List.of("PENDIENTE", "CONTACTADA", "CERRADA").contains(request.estado())) {

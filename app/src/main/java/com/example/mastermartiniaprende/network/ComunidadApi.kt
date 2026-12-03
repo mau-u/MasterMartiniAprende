@@ -36,6 +36,9 @@ interface ComunidadApi {
     @POST("api/results/community/posts/{id}/comments")
     suspend fun comentar(@Path("id") id: Long, @Body request: ComentarioComunidadRequest): PublicacionComunidadDto
 
+    @DELETE("api/results/community/comments/{id}")
+    suspend fun eliminarComentario(@Path("id") id: Long): PublicacionComunidadDto
+
     @Streaming
     @GET
     suspend fun descargarFoto(@Url url: String): ResponseBody

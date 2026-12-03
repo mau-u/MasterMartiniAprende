@@ -23,13 +23,19 @@ public class CursoEntity {
     private String instructorEmail;
     @Column(nullable = false)
     private boolean activo = true;
+    @Column(name = "clases_json", columnDefinition = "TEXT")
+    private String clasesJson;
 
     protected CursoEntity() { }
     public CursoEntity(String titulo, String categoria, String descripcion, String nivel,
                        int cantidadClases, String imagenKey, String instructorEmail) {
+        this(titulo, categoria, descripcion, nivel, cantidadClases, imagenKey, instructorEmail, null);
+    }
+    public CursoEntity(String titulo, String categoria, String descripcion, String nivel,
+                       int cantidadClases, String imagenKey, String instructorEmail, String clasesJson) {
         this.titulo = titulo; this.categoria = categoria; this.descripcion = descripcion;
         this.nivel = nivel; this.cantidadClases = cantidadClases; this.imagenKey = imagenKey;
-        this.instructorEmail = instructorEmail; this.activo = true;
+        this.instructorEmail = instructorEmail; this.activo = true; this.clasesJson = clasesJson;
     }
     public Integer getId() { return id; }
     public String getTitulo() { return titulo; }
@@ -39,11 +45,17 @@ public class CursoEntity {
     public int getCantidadClases() { return cantidadClases; }
     public String getImagenKey() { return imagenKey; }
     public String getInstructorEmail() { return instructorEmail; }
+    public String getClasesJson() { return clasesJson; }
     public boolean isActivo() { return activo; }
     public void actualizar(String titulo, String categoria, String descripcion, String nivel,
                            int cantidadClases, String imagenKey) {
+        actualizar(titulo, categoria, descripcion, nivel, cantidadClases, imagenKey, clasesJson);
+    }
+    public void actualizar(String titulo, String categoria, String descripcion, String nivel,
+                           int cantidadClases, String imagenKey, String clasesJson) {
         this.titulo = titulo; this.categoria = categoria; this.descripcion = descripcion;
         this.nivel = nivel; this.cantidadClases = cantidadClases; this.imagenKey = imagenKey;
+        this.clasesJson = clasesJson;
     }
     public void desactivar() { this.activo = false; }
 }

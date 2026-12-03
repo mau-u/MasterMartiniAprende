@@ -137,8 +137,13 @@ fun PerfilScreen(
                             Text("Ver mis logros y fotos")
                         }
                     }
-                    "INSTRUCTOR" -> Button(onClick = onGestionarCursos, modifier = Modifier.fillMaxWidth()) {
-                        Text("Gestionar mis cursos")
+                    "INSTRUCTOR" -> {
+                        Button(onClick = onGestionarCursos, modifier = Modifier.fillMaxWidth()) {
+                            Text("Gestionar mis cursos y recetas")
+                        }
+                        OutlinedButton(onClick = onVerSolicitudes, modifier = Modifier.fillMaxWidth()) {
+                            Text("Revisar consultas y responder")
+                        }
                     }
                     "ADMINISTRADOR" -> {
                         Button(onClick = onGestionarUsuarios, modifier = Modifier.fillMaxWidth()) {
@@ -160,6 +165,9 @@ fun PerfilScreen(
                         }
                         OutlinedButton(onClick = onAbrirCursos, modifier = Modifier.fillMaxWidth()) {
                             Text("Continuar aprendiendo")
+                        }
+                        OutlinedButton(onClick = onVerLogros, modifier = Modifier.fillMaxWidth()) {
+                            Text("Ver mis trofeos y fotos")
                         }
                     }
                 }

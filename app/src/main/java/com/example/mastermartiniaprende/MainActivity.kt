@@ -298,7 +298,8 @@ class MainActivity : ComponentActivity() {
                                 ComunidadScreen(
                                     viewModel = comunidadViewModel,
                                     cursos = catalogoViewModel.obtenerCursosCompletados(),
-                                    usuario = authViewModel.perfilActual.value
+                                    usuario = authViewModel.perfilActual.value,
+                                    fotosResultado = catalogoViewModel.obtenerFotosResultado()
                                 )
                             }
 

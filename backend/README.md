@@ -7,7 +7,7 @@ Cinco aplicaciones Spring Boot independientes, Java 21, API REST, validación Ja
 | Servicio | Puerto local | Responsabilidad | Variable JDBC AWS |
 |---|---:|---|---|
 | `usuarios-service` | 8081 | Registro, login, perfil, roles y recuperación | `USUARIOS_DB_URL` |
-| `catalogo-service` | 8082 | Cursos y solicitudes de productos | `CATALOGO_DB_URL` |
+| `catalogo-service` | 8082 | Cursos con contenido de clases/recetas y solicitudes de productos | `CATALOGO_DB_URL` |
 | `inscripciones-service` | 8083 | Inscripción y cancelación por usuario | `INSCRIPCIONES_DB_URL` |
 | `progreso-service` | 8084 | Marcar y consultar clases completadas | `PROGRESO_DB_URL` |
 | `resultados-service` | 8085 | Resultados y comunidad: fotos, comentarios y "Me gusta" | `RESULTADOS_DB_URL` |
@@ -49,10 +49,10 @@ Todas las rutas salvo registro, login y recuperación requieren `Authorization: 
 | Método | Ruta | Acceso |
 |---|---|---|
 | GET | `/api/courses`, `/api/courses/{id}` | Usuario autenticado |
-| POST, PUT, DELETE | `/api/courses`, `/api/courses/{id}` | Instructor o administrador |
+| POST, PUT, DELETE | `/api/courses`, `/api/courses/{id}` | Instructor o administrador; cada curso lleva clases con pasos y contenido de receta |
 | POST | `/api/contact/requests` | Usuario autenticado; guarda productos, cantidades y datos de contacto |
-| GET | `/api/contact/requests/admin` | Administrador; consulta solicitudes |
-| PATCH | `/api/contact/requests/admin/{id}/estado` | Administrador; marca seguimiento o cierre |
+| GET | `/api/contact/requests/admin` | Instructor o administrador; consulta solicitudes |
+| PATCH | `/api/contact/requests/admin/{id}/estado` | Instructor o administrador; marca seguimiento o cierre |
 
 ### Inscripciones — `http://localhost:8083`
 
@@ -79,6 +79,7 @@ Todas las rutas salvo registro, login y recuperación requieren `Authorization: 
 | POST | `/api/results/community/posts` | Usuario autenticado; foto JPG, PNG o WebP de hasta 8 MB |
 | POST, DELETE | `/api/results/community/posts/{id}/likes` | Usuario autenticado; agregar o quitar "Me gusta" |
 | POST | `/api/results/community/posts/{id}/comments` | Usuario autenticado; agregar comentario |
+| DELETE | `/api/results/community/comments/{id}` | Instructor o administrador; moderar y eliminar comentario |
 | GET | `/api/results/community/photos/{filename}` | Usuario autenticado; obtiene foto publicada |
 
 Las fotos de resultados personales siguen guardadas en el teléfono. Las fotos compartidas en Comunidad sí se cargan al servicio de resultados y se guardan en `COMMUNITY_MEDIA_DIR`, por defecto `./data/comunidad` dentro de `resultados-service`. El formulario de productos guarda una solicitud para seguimiento administrativo; no envía un correo automáticamente. El administrador puede abrir el correo o teléfono registrado desde la app.

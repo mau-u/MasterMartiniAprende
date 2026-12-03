@@ -192,6 +192,9 @@ class AppRepository(
     suspend fun comentarPublicacion(id: Long, nombre: String, contenido: String): PublicacionComunidadDto =
         api.comunidad.comentar(id, ComentarioComunidadRequest(nombre, contenido))
 
+    suspend fun eliminarComentarioComunidad(id: Long): PublicacionComunidadDto =
+        api.comunidad.eliminarComentario(id)
+
     suspend fun descargarFotoComunidad(ruta: String): ByteArray = withContext(Dispatchers.IO) {
         val url = if (ruta.startsWith("http")) ruta
         else "${BuildConfig.BACKEND_HOST.trimEnd('/')}:8085$ruta"
@@ -280,5 +283,26 @@ class AppRepository(
 
     private fun UsuarioDto.aModelo() = Usuario(nombre, email, tipoNegocio, tamanioNegocio, intereses, rol)
     private fun UsuarioEntity.aModelo() = Usuario(nombre, email, tipoNegocio, tamanioNegocio, intereses, rol)
-    private fun CursoDto.aModelo() = Curso(id, titulo, categoria, descripcion, nivel, cantidadClases, imagenKey, instructorEmail)
+    private fun CursoDto.aModelo() = Curso(
+        id = id,
+        titulo = titulo,
+        categoria = categoria,
+        descripcion = descripcion,
+        nivel = nivel,
+        cantidadClases = cantidadClases,
+        imagenKey = imagenKey,
+        instructorEmail = instructorEmail,
+        clases = clases.orEmpty().map { contenido ->
+            com.example.mastermartiniaprende.model.ClaseCurso(
+                titulo = contenido.titulo,
+                descripcion = contenido.descripcion,
+                duracionMinutos = contenido.duracionMinutos,
+                materiales = contenido.materiales.orEmpty(),
+                ingredientes = contenido.ingredientes.orEmpty(),
+                rendimiento = contenido.rendimiento,
+                pasos = contenido.pasos.orEmpty(),
+                consejos = contenido.consejos.orEmpty()
+            )
+        }
+    )
 }

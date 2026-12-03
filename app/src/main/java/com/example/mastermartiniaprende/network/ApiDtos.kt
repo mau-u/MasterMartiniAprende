@@ -44,15 +44,29 @@ data class CursoDto(
     val nivel: String,
     val cantidadClases: Int,
     val imagenKey: String?,
-    val instructorEmail: String?
+    val instructorEmail: String?,
+    val clases: List<ClaseCursoDto>? = null
 )
+
+data class ClaseCursoDto(
+    val titulo: String,
+    val descripcion: String,
+    val duracionMinutos: Int,
+    val materiales: List<String>? = emptyList(),
+    val ingredientes: List<String>? = emptyList(),
+    val rendimiento: String? = null,
+    val pasos: List<String>? = emptyList(),
+    val consejos: List<String>? = emptyList()
+)
+
 data class CursoRequest(
     val titulo: String,
     val categoria: String,
     val descripcion: String,
     val nivel: String,
     val cantidadClases: Int,
-    val imagenKey: String?
+    val imagenKey: String?,
+    val clases: List<ClaseCursoDto> = emptyList()
 )
 data class SolicitudProductoRequest(
     val nombre: String,

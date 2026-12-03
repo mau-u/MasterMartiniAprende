@@ -146,6 +146,17 @@ public class ResultadoController {
         return respuestaPublicacion(post, CurrentUser.email());
     }
 
+    @DeleteMapping("/community/comments/{id}")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMINISTRADOR')")
+    @Transactional
+    public PublicacionResponse eliminarComentario(@PathVariable Long id) {
+        var comentario = comentarios.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró el comentario."));
+        var publicacion = buscarPublicacion(comentario.getPublicacionId());
+        comentarios.delete(comentario);
+        return respuestaPublicacion(publicacion, CurrentUser.email());
+    }
+
     @DeleteMapping("/community/posts/{id}")
     @PreAuthorize("hasAnyRole('APRENDIZ','EMPRENDEDOR','INSTRUCTOR','ADMINISTRADOR')")
     @Transactional

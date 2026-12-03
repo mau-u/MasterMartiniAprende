@@ -1,9 +1,11 @@
 package com.example.mastermartiniaprende.ui.screens
 
+import android.Manifest
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,6 +52,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.example.mastermartiniaprende.model.Curso
 import com.example.mastermartiniaprende.model.Usuario
 import com.example.mastermartiniaprende.network.PublicacionComunidadDto
@@ -57,22 +61,53 @@ import com.example.mastermartiniaprende.ui.components.MarcaMasterMartini
 import com.example.mastermartiniaprende.viewmodel.ComunidadViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 @Composable
 fun ComunidadScreen(
     viewModel: ComunidadViewModel,
     cursos: List<Curso>,
-    usuario: Usuario?
+    usuario: Usuario?,
+    fotosResultado: Map<Int, String> = emptyMap()
 ) {
     val context = LocalContext.current
     val posts = viewModel.publicaciones.value
     var fotoSeleccionada by remember { mutableStateOf<Uri?>(null) }
     var cursoSeleccionado by remember(cursos) { mutableStateOf(cursos.firstOrNull()) }
     var mensaje by remember { mutableStateOf("") }
+    var mensajeFoto by remember { mutableStateOf("") }
     var idComentariosAbiertos by remember { mutableStateOf<Long?>(null) }
+    var uriCamaraPendiente by remember { mutableStateOf<Uri?>(null) }
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { fotoSeleccionada = it }
+    val camara = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { guardada ->
+        fotoSeleccionada = if (guardada) uriCamaraPendiente else null
+        mensajeFoto = if (guardada) "Foto lista para compartir." else "No se tomó una fotografía."
+    }
+    val abrirCamara: () -> Unit = {
+        runCatching {
+            val archivo = File(context.filesDir, "comunidad_${System.currentTimeMillis()}.jpg")
+            archivo.createNewFile()
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                archivo
+            )
+            uriCamaraPendiente = uri
+            camara.launch(uri)
+        }.onFailure {
+            mensajeFoto = "No se pudo abrir la cámara."
+        }
+    }
+    val pedirPermisoCamara = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (concedido) abrirCamara()
+        else mensajeFoto = "Permite el acceso a la cámara para tomar una foto."
+    }
 
     LaunchedEffect(Unit) { viewModel.cargarPublicaciones() }
 
@@ -114,12 +149,42 @@ fun ComunidadScreen(
                             maxLines = 4
                         )
                         fotoSeleccionada?.let { FotoLocal(it, context.contentResolver) }
+                        val rutaLogro = cursoSeleccionado?.let { fotosResultado[it.id] }
+                        if (rutaLogro != null && File(rutaLogro).isFile) {
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching {
+                                        fotoSeleccionada = FileProvider.getUriForFile(
+                                            context,
+                                            "${context.packageName}.fileprovider",
+                                            File(rutaLogro)
+                                        )
+                                        mensajeFoto = "Usando la foto guardada en tu logro."
+                                    }.onFailure {
+                                        mensajeFoto = "No se pudo abrir la foto de este logro."
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Usar la foto guardada de este logro") }
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                                    PackageManager.PERMISSION_GRANTED
+                                ) abrirCamara() else pedirPermisoCamara.launch(Manifest.permission.CAMERA)
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Tomar foto con la cámara") }
                         OutlinedButton(
                             onClick = {
                                 picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(if (fotoSeleccionada == null) "Elegir foto" else "Cambiar foto") }
+                        if (mensajeFoto.isNotBlank()) {
+                            Text(mensajeFoto, style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
                         Button(
                             onClick = {
                                 val curso = cursoSeleccionado
@@ -134,6 +199,8 @@ fun ComunidadScreen(
                                         mensaje.trim(),
                                         alPublicar = {
                                             fotoSeleccionada = null
+                                            uriCamaraPendiente = null
+                                            mensajeFoto = ""
                                             mensaje = ""
                                         }
                                     )
@@ -190,13 +257,16 @@ fun ComunidadScreen(
 
     val postComentarios = posts.firstOrNull { it.id == idComentariosAbiertos }
     if (postComentarios != null) {
+        val rolUsuario = usuario?.rol?.uppercase()
+        val puedeModerar = rolUsuario == "INSTRUCTOR" || rolUsuario == "ADMINISTRADOR"
         DialogoComentarios(
             post = postComentarios,
-            nombreUsuario = usuario?.nombre?.takeIf(String::isNotBlank) ?: "Aprendiz",
             comentando = viewModel.comentando.value,
             mensajeEstado = viewModel.mensajeComentario.value,
+            puedeModerar = puedeModerar,
             onCerrar = { idComentariosAbiertos = null },
-            onComentar = { viewModel.comentar(postComentarios, usuario?.nombre ?: "Aprendiz", it) }
+            onComentar = { viewModel.comentar(postComentarios, usuario?.nombre ?: "Aprendiz", it) },
+            onEliminarComentario = viewModel::eliminarComentario
         )
     }
 }
@@ -280,13 +350,15 @@ private fun TarjetaPublicacionComunidad(
 @Composable
 private fun DialogoComentarios(
     post: PublicacionComunidadDto,
-    nombreUsuario: String,
     comentando: Boolean,
     mensajeEstado: String,
+    puedeModerar: Boolean,
     onCerrar: () -> Unit,
-    onComentar: (String) -> Unit
+    onComentar: (String) -> Unit,
+    onEliminarComentario: (Long) -> Unit
 ) {
     var comentario by remember(post.id) { mutableStateOf("") }
+    var comentarioPendienteEliminar by remember(post.id) { mutableStateOf<Long?>(null) }
     LaunchedEffect(post.comentarios.size) { comentario = "" }
     AlertDialog(
         onDismissRequest = onCerrar,
@@ -305,6 +377,11 @@ private fun DialogoComentarios(
                             Text(respuesta.nombreAutor, style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold)
                             Text(respuesta.contenido, style = MaterialTheme.typography.bodyLarge)
+                            if (puedeModerar) {
+                                TextButton(onClick = { comentarioPendienteEliminar = respuesta.id }) {
+                                    Text("Eliminar comentario")
+                                }
+                            }
                         }
                     }
                 }
@@ -330,6 +407,22 @@ private fun DialogoComentarios(
         },
         dismissButton = { TextButton(onClick = onCerrar) { Text("Cerrar") } }
     )
+    comentarioPendienteEliminar?.let { comentarioId ->
+        AlertDialog(
+            onDismissRequest = { comentarioPendienteEliminar = null },
+            title = { Text("Eliminar comentario") },
+            text = { Text("¿Quieres quitar este comentario de la publicación?") },
+            confirmButton = {
+                Button(onClick = {
+                    onEliminarComentario(comentarioId)
+                    comentarioPendienteEliminar = null
+                }) { Text("Eliminar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { comentarioPendienteEliminar = null }) { Text("Cancelar") }
+            }
+        )
+    }
 }
 
 @Composable

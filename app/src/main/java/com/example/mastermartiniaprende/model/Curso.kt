@@ -8,5 +8,17 @@ data class Curso(
     val nivel: String,
     val cantidadClases: Int,
     val imagenKey: String? = null,
-    val instructorEmail: String? = null
+    val instructorEmail: String? = null,
+    val clases: List<ClaseCurso> = emptyList()
+)
+
+data class ClaseCurso(
+    val titulo: String,
+    val descripcion: String,
+    val duracionMinutos: Int,
+    val materiales: List<String> = emptyList(),
+    val ingredientes: List<String> = emptyList(),
+    val rendimiento: String? = null,
+    val pasos: List<String> = emptyList(),
+    val consejos: List<String> = emptyList()
 )
