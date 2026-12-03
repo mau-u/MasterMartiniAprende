@@ -412,8 +412,9 @@ class AppRepositoryCoverageTest {
         assertArrayEquals(byteArrayOf(4, 5), repository.descargarFotoComunidad("https://cdn.test/foto.jpg"))
         assertArrayEquals(byteArrayOf(6, 7), repository.descargarFotoComunidad("/api/results/photo.jpg"))
         coVerify { community.descargarFoto("https://cdn.test/foto.jpg") }
-        coVerify { community.descargarFoto("http://10.0.2.2:8085/api/results/photo.jpg") }
-    }
+        coVerify {
+            community.descargarFoto("${BuildConfig.BACKEND_HOST.trimEnd('/')}:8085/api/results/photo.jpg")
+        }
 
     @Test
     fun sincronizaInscripcionesYProgresoRemotosConRoom() = runBlocking {
@@ -462,4 +463,4 @@ class AppRepositoryCoverageTest {
         repository.guardarFotoResultado("ana@demo.cl", 5, "otra.jpg")
         coVerify(exactly = 1) { dao.guardarFotoResultado(FotoResultadoEntity("ana@demo.cl", 5, "otra.jpg")) }
     }
-}
+}}
