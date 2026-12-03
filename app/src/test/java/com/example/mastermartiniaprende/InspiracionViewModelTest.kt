@@ -135,7 +135,7 @@ class InspiracionViewModelTest {
             vm.buscar()
             advanceUntilIdle()
 
-            assertTrue(vm.mensaje.value.contains("No se pudo consultar"))
+            assertTrue(vm.mensaje.value.contains("No pudimos cargar las recetas"))
             assertFalse(vm.cargando.value)
         }
 
