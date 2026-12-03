@@ -4,13 +4,13 @@ Cinco aplicaciones Spring Boot independientes, Java 21, API REST, validación Ja
 
 ## Servicios y responsabilidades
 
-| Servicio | Puerto local | Responsabilidad | Variable JDBC AWS |
+| Servicio | Puerto local | Responsabilidad | Archivo H2 en AWS |
 |---|---:|---|---|
-| `usuarios-service` | 8081 | Registro, login, perfil, roles y recuperación | `USUARIOS_DB_URL` |
-| `catalogo-service` | 8082 | Cursos con contenido de clases/recetas y solicitudes de productos | `CATALOGO_DB_URL` |
-| `inscripciones-service` | 8083 | Inscripción y cancelación por usuario | `INSCRIPCIONES_DB_URL` |
-| `progreso-service` | 8084 | Marcar y consultar clases completadas | `PROGRESO_DB_URL` |
-| `resultados-service` | 8085 | Resultados y comunidad: fotos, comentarios y "Me gusta" | `RESULTADOS_DB_URL` |
+| `usuarios-service` | 8081 | Registro, login, perfil, roles y recuperación | `/mnt/mm-usuarios/usuarios` |
+| `catalogo-service` | 8082 | Cursos con contenido de clases/recetas y solicitudes de productos | `/mnt/mm-catalogo/catalogo` |
+| `inscripciones-service` | 8083 | Inscripción y cancelación por usuario | `/mnt/mm-inscripciones/inscripciones` |
+| `progreso-service` | 8084 | Marcar y consultar clases completadas | `/mnt/mm-progreso/progreso` |
+| `resultados-service` | 8085 | Resultados y comunidad: fotos, comentarios y "Me gusta" | `/mnt/mm-resultados/resultados` |
 
 En local, cada servicio usa H2 en `./data/` y crea sus tablas al arrancar. Los datos de demo solo se agregan con el perfil `local`. El perfil `aws` usa MySQL y valida el esquema ya creado.
 
@@ -82,7 +82,7 @@ Todas las rutas salvo registro, login y recuperación requieren `Authorization: 
 | DELETE | `/api/results/community/comments/{id}` | Instructor o administrador; moderar y eliminar comentario |
 | GET | `/api/results/community/photos/{filename}` | Usuario autenticado; obtiene foto publicada |
 
-Las fotos de resultados personales siguen guardadas en el teléfono. Las fotos compartidas en Comunidad sí se cargan al servicio de resultados y se guardan en `COMMUNITY_MEDIA_DIR`, por defecto `./data/comunidad` dentro de `resultados-service`. El formulario de productos guarda una solicitud para seguimiento administrativo; no envía un correo automáticamente. El administrador puede abrir el correo o teléfono registrado desde la app.
+Las fotos de resultados personales siguen guardadas en el teléfono. Las fotos compartidas en Comunidad sí se cargan al servicio de resultados y se guardan en `COMMUNITY_MEDIA_DIR`, por defecto `./data/comunidad` dentro de `resultados-service`. El formulario de productos guarda una solicitud para seguimiento; no envía un correo automáticamente. El instructor o administrador puede abrir el correo o teléfono registrado desde la app.
 
 ## Perfil AWS: persistencia en EBS
 
