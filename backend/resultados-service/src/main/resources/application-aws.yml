@@ -1,16 +1,18 @@
 spring:
   datasource:
-    url: ${RESULTADOS_DB_URL}
-    username: ${RESULTADOS_DB_USERNAME}
-    password: ${RESULTADOS_DB_PASSWORD}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:h2:file:/mnt/mm-resultados/resultados;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     open-in-view: false
   h2:
     console:
       enabled: false
 app:
+  community:
+    media-dir: ${COMMUNITY_MEDIA_DIR:/mnt/mm-resultados/comunidad}
   token:
     secret: ${TOKEN_SECRET}

@@ -83,27 +83,25 @@ Todas las rutas salvo registro, login y recuperación requieren `Authorization: 
 
 Las fotos de resultados personales siguen guardadas en el teléfono. Las fotos compartidas en Comunidad sí se cargan al servicio de resultados y se guardan en `COMMUNITY_MEDIA_DIR`, por defecto `./data/comunidad` dentro de `resultados-service`. El formulario de productos guarda una solicitud para seguimiento administrativo; no envía un correo automáticamente. El administrador puede abrir el correo o teléfono registrado desde la app.
 
-## Perfil AWS: base de datos y EBS
+## Perfil AWS: persistencia en EBS
 
-Configura `SPRING_PROFILES_ACTIVE=aws` y variables de entorno en el host. No subas contraseñas, tokens ni archivos de llaves al repositorio.
+El perfil `aws` usa una base H2 en archivo dentro del volumen EBS dedicado a cada microservicio. Monta los cinco volúmenes antes de iniciar los servicios y usa estos puntos de montaje:
 
-El perfil `aws` de este proyecto espera una base MySQL. EBS es un volumen de almacenamiento en bloque que se monta en la EC2: no crea una base de datos ni reemplaza al motor MySQL. Si la pauta pide un EBS por microservicio, cada volumen y punto de montaje se configura en AWS; este código no crea ni conecta los volúmenes. Para conservar las fotos de Comunidad, monta el volumen elegido y define `COMMUNITY_MEDIA_DIR` con su ruta. La ruta de almacenamiento para las bases H2 de cada servicio también tendría que configurarse si finalmente deciden mantener H2 en el servidor.
+| Servicio | Archivo H2 | Volumen EBS |
+|---|---|---|
+| `usuarios-service` | `/mnt/mm-usuarios/usuarios` | `mm-usuarios` |
+| `catalogo-service` | `/mnt/mm-catalogo/catalogo` | `mm-catalogo` |
+| `inscripciones-service` | `/mnt/mm-inscripciones/inscripciones` | `mm-inscripciones` |
+| `progreso-service` | `/mnt/mm-progreso/progreso` | `mm-progreso` |
+| `resultados-service` | `/mnt/mm-resultados/resultados` | `mm-resultados` |
 
-Las siguientes variables muestran la alternativa MySQL que ya admite el perfil `aws`; la arquitectura final debe seguir lo que indicó el profesor sobre persistencia con EBS.
+El servicio de resultados guarda las fotos de Comunidad en `/mnt/mm-resultados/comunidad`; se puede cambiar con `COMMUNITY_MEDIA_DIR`. Cada volumen debe estar formateado, montado y ser escribible por el usuario que ejecuta Spring Boot. Las entradas UUID en `/etc/fstab` permiten volver a montar los volúmenes al reiniciar la EC2.
 
-Para cada servicio se requieren `<SERVICIO>_DB_URL`, `<SERVICIO>_DB_USERNAME` y `<SERVICIO>_DB_PASSWORD`, además de `TOKEN_SECRET` compartido. Ejemplo de forma JDBC, reemplazando host y nombre de DB:
+EBS aporta almacenamiento en bloque; en esta implementación cada microservicio ejecuta H2 y guarda sus archivos de base de datos en su propio volumen. No se necesita RDS ni un servidor MySQL. El perfil desactiva H2 Console, crea/actualiza el esquema con `ddl-auto: update` y no expone el código de recuperación.
 
-```text
-USUARIOS_DB_URL=jdbc:mysql://<endpoint-rds>:3306/mastermartini_usuarios
-CATALOGO_DB_URL=jdbc:mysql://<endpoint-rds>:3306/mastermartini_catalogo
-INSCRIPCIONES_DB_URL=jdbc:mysql://<endpoint-rds>:3306/mastermartini_inscripciones
-PROGRESO_DB_URL=jdbc:mysql://<endpoint-rds>:3306/mastermartini_progreso
-RESULTADOS_DB_URL=jdbc:mysql://<endpoint-rds>:3306/mastermartini_resultados
-```
+Configura `SPRING_PROFILES_ACTIVE=aws` y define un `TOKEN_SECRET` fuerte en el host antes de iniciar los servicios. No subas secretos ni archivos de llaves al repositorio. La recuperación de contraseña aún requiere integrar un proveedor de correo; el código local solo sirve para la demostración.
 
-Si el equipo además decide usar RDS/MySQL, se puede usar un endpoint por servicio o bases lógicas separadas dentro de una instancia compartida. En ambos casos cada microservicio debe conservar credenciales y permisos limitados a su propia base. El grupo de seguridad debe aceptar conexiones solo desde la EC2 de backend; no abras MySQL a `0.0.0.0/0`.
-
-El perfil AWS desactiva H2 Console, usa `ddl-auto: validate` y no expone el código de recuperación. Aún falta integrar un proveedor de correo para que recuperación de contraseña funcione en AWS; el ejemplo local devuelve el código solo para la demostración.
+La aplicación Android admite configurar el host del backend durante la compilación con `-PbackendHost=http://<IP_ELASTICA>`; en modo debug usa HTTP. Para distribuir una versión release se debe configurar HTTPS.
 
 ## Pruebas y cobertura
 
