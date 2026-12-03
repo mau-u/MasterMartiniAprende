@@ -21,7 +21,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        val backendHost = providers.gradleProperty("backendHost").orElse("http://10.0.2.2").get()
+        val backendHost = providers.gradleProperty("backendHost").orElse("http://184.196.215.138").get()
         buildConfigField("String", "BACKEND_HOST", "\"$backendHost\"")
         manifestPlaceholders["usesCleartextTraffic"] = "false"
     }

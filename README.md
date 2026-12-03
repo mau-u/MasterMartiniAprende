@@ -45,7 +45,9 @@ Requisitos: Android Studio con Android SDK y JDK 21. Para usar la app contra el 
 .\gradlew.bat -p backend :resultados-service:bootRun
 ```
 
-Después abre el proyecto en Android Studio, inicia un emulador y ejecuta `app`. El emulador Android alcanza la computadora mediante `10.0.2.2`; para cambiar el host al compilar usa `-PbackendHost=http://HOST`. En un teléfono físico se debe indicar la IP de la computadora en la misma red. La app utiliza HTTP solo en la variante debug para el desarrollo local; release exige HTTPS.
+Al clonar el proyecto, la app apunta por defecto al backend de demostración en AWS (`http://184.196.215.138`). La instancia EC2 debe estar encendida, con los cinco servicios activos y el grupo de seguridad permitiendo los puertos 8081-8085. Cada compañero puede ejecutar la app desde Android Studio o instalar un APK debug y registrar su propia cuenta.
+
+Para trabajar con un backend local en el emulador, compila con `-PbackendHost=http://10.0.2.2`; esa dirección del emulador apunta a la computadora. En un teléfono físico conectado a la misma red, usa la IP local de la computadora. La variante debug permite HTTP para la demostración; release requiere HTTPS.
 
 Las cuentas de demostración locales se crean al iniciar `usuarios-service`:
 
