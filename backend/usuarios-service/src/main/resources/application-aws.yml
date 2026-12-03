@@ -16,3 +16,6 @@ app:
     secret: ${TOKEN_SECRET}
   password-reset:
     expose-code: false
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
