@@ -77,7 +77,7 @@ fun CatalogoScreen(
         androidx.compose.material3.OutlinedButton(
             onClick = onInspiracionClick,
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Buscar recetas en API externa") }
+        ) { Text("Ver recetas de Master Martini") }
 
         if (viewModel.administrandoCursos.value) {
             androidx.compose.material3.Button(

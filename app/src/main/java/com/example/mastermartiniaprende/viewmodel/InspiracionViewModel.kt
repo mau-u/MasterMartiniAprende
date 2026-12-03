@@ -28,7 +28,7 @@ class InspiracionViewModel(private val api: ApiClients) : ViewModel() {
                 recetas.value = api.recetasPublicas.buscar(termino).meals.orEmpty()
                 mensaje.value = if (recetas.value.isEmpty()) "No encontramos recetas con ese término." else ""
             } catch (_: Exception) {
-                mensaje.value = "No se pudo consultar la API externa. Revisa tu conexión a internet."
+                mensaje.value = "No pudimos cargar las recetas. Revisa tu conexión a internet."
             } finally { cargando.value = false }
         }
     }
