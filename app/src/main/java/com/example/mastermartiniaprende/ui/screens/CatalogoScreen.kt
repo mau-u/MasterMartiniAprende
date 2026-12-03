@@ -25,8 +25,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.example.mastermartiniaprende.R
 import com.example.mastermartiniaprende.ui.components.MarcaMasterMartini
+import com.example.mastermartiniaprende.ui.components.recursoImagenCurso
 import com.example.mastermartiniaprende.ui.theme.VerdePistacho
 import com.example.mastermartiniaprende.viewmodel.CatalogoViewModel
 
@@ -92,12 +92,7 @@ fun CatalogoScreen(
 
         cursos.forEach { curso ->
             val cursoCompletado = viewModel.progresoCurso(curso) == 100
-            val imagenCurso: Int? = when (curso.imagenKey ?: curso.id.toString()) {
-                "chocolate", "1" -> R.drawable.foto_chocolate_pexels
-                "pasteleria", "2" -> R.drawable.foto_pasteleria_pexels
-                "masas", "3" -> R.drawable.foto_croissants_pexels
-                else -> null
-            }
+            val imagenCurso = recursoImagenCurso(curso)
 
             Card(
                 modifier = Modifier

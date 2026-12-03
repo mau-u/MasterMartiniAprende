@@ -37,7 +37,7 @@ object CursoRepository {
                 descripcion = "Prepara una masa pareja, corta piezas del mismo tamaño, hornéalas y decóralas para presentar o vender.",
                 nivel = "Inicial",
                 cantidadClases = 5,
-                imagenKey = "por_agregar"
+                imagenKey = "galletas"
             ),
             Curso(
                 id = 5,
@@ -46,7 +46,7 @@ object CursoRepository {
                 descripcion = "Aprende a hornear bases crocantes, preparar crema pastelera y montar tartaletas de fruta.",
                 nivel = "Inicial",
                 cantidadClases = 5,
-                imagenKey = "por_agregar"
+                imagenKey = "tartaletas"
             )
         )
     }

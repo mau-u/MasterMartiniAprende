@@ -7,20 +7,20 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TerracotaClara,
+    primary = VerdeMartiniClaro,
     onPrimary = CacaoOscuro,
-    primaryContainer = Terracota,
+    primaryContainer = VerdeMartini,
     onPrimaryContainer = CremaPastel,
 
     secondary = DoradoNoche,
     onSecondary = CacaoOscuro,
     secondaryContainer = CacaoMedio,
-    onSecondaryContainer = Melocoton,
+    onSecondaryContainer = AmarilloMartiniClaro,
 
-    tertiary = VerdePistacho,
+    tertiary = TerracotaClara,
     onTertiary = CacaoOscuro,
     tertiaryContainer = CacaoMedio,
-    onTertiaryContainer = RosaMasa,
+    onTertiaryContainer = TerracotaClara,
 
     error = RojoNoche,
     onError = CacaoOscuro,
@@ -36,18 +36,18 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Terracota,
+    primary = VerdeMartini,
     onPrimary = Blanco,
-    primaryContainer = RosaMasa,
-    onPrimaryContainer = CacaoOscuro,
+    primaryContainer = VerdeMartiniClaro,
+    onPrimaryContainer = VerdeMartiniOscuro,
 
-    secondary = DoradoSuave,
+    secondary = AmarilloMartini,
     onSecondary = CacaoOscuro,
-    secondaryContainer = Melocoton,
+    secondaryContainer = AmarilloMartiniClaro,
     onSecondaryContainer = CacaoOscuro,
 
-    tertiary = VerdePistacho,
-    onTertiary = CacaoOscuro,
+    tertiary = Terracota,
+    onTertiary = Blanco,
     tertiaryContainer = RosaMasa,
     onTertiaryContainer = CacaoOscuro,
 

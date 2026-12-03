@@ -28,6 +28,7 @@ import com.example.mastermartiniaprende.R
 import com.example.mastermartiniaprende.model.Curso
 import com.example.mastermartiniaprende.ui.components.IndicadorProgresoCurso
 import com.example.mastermartiniaprende.ui.components.ReproductorVideoLocal
+import com.example.mastermartiniaprende.ui.components.recursoImagenCurso
 import com.example.mastermartiniaprende.viewmodel.CatalogoViewModel
 import com.example.mastermartiniaprende.viewmodel.LeccionViewModel
 
@@ -47,12 +48,7 @@ fun DetalleCursoScreen(
     val progreso = catalogoViewModel.progresoCurso(curso)
     val leccionConVideo = lecciones.firstOrNull { it.videoResourceId != null }
 
-    val imagenCurso: Int? = when (curso.imagenKey ?: curso.id.toString()) {
-        "chocolate", "1" -> R.drawable.foto_chocolate_pexels
-        "pasteleria", "2" -> R.drawable.foto_pasteleria_pexels
-        "masas", "3" -> R.drawable.foto_croissants_pexels
-        else -> null
-    }
+    val imagenCurso = recursoImagenCurso(curso)
 
     Column(
         modifier = Modifier

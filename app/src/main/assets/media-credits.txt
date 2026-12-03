@@ -1,4 +1,13 @@
-Recursos visuales utilizados en Master Martini Aprende (proyecto académico)
+Imágenes de muestra incorporadas en el catálogo de cursos.
+
+- Curso Galletas decoradas para vender: “Close-up of Cookies with Icing”, fotografía de Jill Wellington, Pexels.
+  https://www.pexels.com/photo/close-up-of-cookies-with-icing-6770388/
+- Curso Tartaletas y rellenos de vitrina: “Closeup of Forrest Fruit Tart”, fotografía de Hilal, Pexels.
+  https://www.pexels.com/photo/closeup-of-forrest-fruit-tart-20228710/
+
+Licencia de Pexels: https://www.pexels.com/license/
+
+Recursos visuales anteriores utilizados en Master Martini Aprende (proyecto académico)
 
 1) Fotografía de decoración de pastel con chocolate
 Autor: Gustavo Fring — Pexels
@@ -15,30 +24,15 @@ Autor: Jason Shi — Pexels
 Página: https://www.pexels.com/photo/delicious-bakery-pastries-on-display-29548447/
 Licencia: https://www.pexels.com/license/
 
-4) Video de cobertura de chocolate sobre un pastel
-Autor: Fabi Arts — Pexels
-Página: https://www.pexels.com/video/person-pouring-a-chocolate-on-the-cake-5453497/
+4) Videos de demostración
+- Fabi Arts: https://www.pexels.com/video/person-pouring-a-chocolate-on-the-cake-5453497/
+- Pavel Danilyuk: https://www.pexels.com/video/woman-decorating-a-cake-6942749/
+- Katrin Bolovtsova: https://www.pexels.com/video/person-kneading-dough-5694305/
 Licencia: https://www.pexels.com/license/
-Archivo MP4 incluido en res/raw para reproducirse dentro de la aplicación.
 
-Se incluyen nombres de autores y enlaces como buena práctica. La licencia de Pexels permite el uso gratuito de fotos y videos en aplicaciones, con las restricciones indicadas en su sitio oficial.
-5) Video de decoración de una torta
-Autor: Pavel Danilyuk — Pexels
-Página: https://www.pexels.com/video/woman-decorating-a-cake-6942749/
-Licencia: https://www.pexels.com/license/
-Archivo MP4 local: res/raw/clase_pasteleria_terminaciones.mp4
-Usado en el curso Pastelería de vitrina, lección 4.
-
-6) Video de amasado de masa
-Autora: Katrin Bolovtsova — Pexels
-Página: https://www.pexels.com/video/person-kneading-dough-5694305/
-Licencia: https://www.pexels.com/license/
-Archivo MP4 local: res/raw/clase_masas_amasado.mp4
-
-7) Imágenes de referencia de productos Master Martini
+5) Imágenes de referencia de productos Master Martini
 Fuente: Master Martini Chile — páginas oficiales de Panadería & Pastelería y Retail.
 Páginas: https://mastermartini.cl/pasteleria-y-panaderia/ y https://mastermartini.cl/retail/
 Archivos locales en res/drawable-nodpi: producto_master_caravella.jpg, producto_master_ariba.jpg,
 producto_master_crema_bravo.jpg, producto_master_margarinas.jpg y producto_master_delice.jpg.
-Uso académico como referencia visual de líneas de productos. No se muestran precios ni disponibilidad.
-Usado en el curso Masas y bollería, lección 2.
+Uso académico como referencia visual de líneas de productos.
